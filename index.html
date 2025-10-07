@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IT2110 - R Language Quiz</title>
+<title>IT2110 - R Language Advanced Quiz</title>
 <style>
     body {
         font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Sinhala', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
@@ -21,11 +21,11 @@
         border-radius: 10px;
         box-shadow: 0 4px 15px rgba(0,0,0,0.1);
         width: 100%;
-        max-width: 700px;
+        max-width: 800px;
         overflow: hidden;
     }
     #header {
-        background-color: #4A90E2;
+        background: linear-gradient(135deg, #4A90E2, #50E3C2);
         color: white;
         padding: 20px;
         text-align: center;
@@ -57,7 +57,10 @@
         cursor: pointer;
         transition: background-color 0.2s, border-color 0.2s;
     }
-    .option:hover {
+    .option.no-hover {
+        cursor: default;
+    }
+    .option:not(.no-hover):hover {
         background-color: #e9ecef;
         border-color: #adb5bd;
     }
@@ -65,6 +68,7 @@
         background-color: #d4edda;
         border-color: #c3e6cb;
         color: #155724;
+        font-weight: bold;
     }
     .option.incorrect {
         background-color: #f8d7da;
@@ -79,10 +83,6 @@
     }
     #feedback.show {
         display: block;
-    }
-    #feedback-text {
-        font-size: 1.1em;
-        font-weight: bold;
     }
     #explanation-text {
         font-style: italic;
@@ -102,8 +102,7 @@
         font-size: 0.9em;
         color: #6c757d;
     }
-    #next-btn {
-        background-color: #28a745;
+    .nav-btn {
         color: white;
         border: none;
         padding: 10px 20px;
@@ -112,7 +111,14 @@
         font-size: 1em;
         transition: background-color 0.2s;
     }
-    #next-btn:disabled {
+    #next-btn {
+        background-color: #28a745;
+    }
+    #back-btn {
+        background-color: #ffc107;
+        color: #212529;
+    }
+    .nav-btn:disabled {
         background-color: #6c757d;
         cursor: not-allowed;
     }
@@ -122,25 +128,25 @@
 
 <div id="quiz-container">
     <div id="header">
-        <h2>IT2110 R Lab Test - Practice Quiz</h2>
+        <h2>IT2110 R Lab Test - Advanced Quiz (104 Questions)</h2>
     </div>
     <div id="question-area">
         <p id="question-text"></p>
         <ul id="options-list"></ul>
     </div>
     <div id="feedback">
-        <p id="feedback-text"></p>
         <p id="explanation-text"></p>
     </div>
     <div id="footer">
+        <button id="back-btn" class="nav-btn">Back</button>
         <span id="progress-text"></span>
-        <button id="next-btn" disabled>Next Question</button>
+        <button id="next-btn" class="nav-btn">Next</button>
     </div>
 </div>
 
 <script>
 const quizData = [
-    // Set 1
+    // Previous 54 questions...
     {
         question: "1. In R, what is the correct command to select the column named 'Height' from a data frame named `my_data`?",
         options: ["my_data['Height']", "my_data.Height", "my_data$Height", "my_data{'Height'}"],
@@ -225,7 +231,6 @@ const quizData = [
         correct: 2,
         explanation: "පැහැදිලි කිරීම: නියැදි ලබාගැනීම සඳහා `sample()` ශ්‍රිතය භාවිතා කරන අතර, ප්‍රතිස්ථාපනය සහිතව සඳහා `replace = TRUE` යන තර්කය (argument) යොදයි."
     },
-    // Set 2
     {
         question: "15. Which command creates a 2x3 matrix from the vector `c(1,2,3,4,5,6)` where elements are filled row-by-row?",
         options: ["matrix(c(1,2,3,4,5,6), nrow=2, ncol=3)", "matrix(c(1,2,3,4,5,6), 2, 3, byrow=FALSE)", "matrix(c(1,2,3,4,5,6), nrow=2, byrow=TRUE)", "matrix(c(1,2,3,4,5,6), 2, 3, fill=row)"],
@@ -346,7 +351,6 @@ const quizData = [
         correct: 1,
         explanation: "පැහැදිලි කිරීම: p-අගය යනු ශුන්‍ය උපකල්පිතය (null hypothesis) සත්‍ය යැයි උපකල්පනය කළ විට, නිරීක්ෂණය කරන ලද ප්‍රතිඵලය හෝ ඊට වඩා ආන්තික ප්‍රතිඵලයක් ලැබීමේ සම්භාවිතාවයි. කුඩා p-අගයක් යනු එවැනි ප්‍රතිඵලයක් ලැබීම ඉතා අසම්භාව්‍ය බවයි, එබැවින් ශුන්‍ය උපකල්පිතය ප්‍රතික්ෂේප කිරීමට එය ප්‍රබල සාක්ෂියක් වේ."
     },
-    // Set 3
     {
         question: "35. How would you access the element in the 3rd row and 2nd column of a data frame named `df`?",
         options: ["df[[3]][[2]]", "df[3, 2]", "df$2[3]", "df(3, 2)"],
@@ -466,81 +470,419 @@ const quizData = [
         options: ["That the means of the two samples are different.", "That there is no difference between the means of the two populations from which the samples were drawn.", "That the standard deviations of the two samples are equal.", "That the samples come from a normal distribution."],
         correct: 1,
         explanation: "පැහැදිලි කිරීම: නියැදි දෙකක t-පරීක්ෂාවක මූලික ශුන්‍ය උපකල්පිතය (null hypothesis) වන්නේ, එම නියැදි ලබාගත් ගහනයන් දෙකේ මධ්‍යන්‍යයන් අතර වෙනසක් නොමැති බවයි (H0: μ1 = μ2)."
+    },
+
+    // New 50 questions start here
+    {
+        question: "55. Which function in R is used to get the dimensions (number of rows and columns) of a matrix or data frame?",
+        options: ["length()", "size()", "dim()", "dimensions()"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `dim()` ශ්‍රිතය මඟින් දත්ත රාමුවක හෝ න්‍යාසයක පේළි ගණන සහ තීරු ගණන පිළිවෙලින් දෛශිකයක් ලෙස ලබා දෙයි. (උදා: `c(rows, columns)`)."
+    },
+    {
+        question: "56. What does negative indexing do in R? For example, what is the result of `x[-2]` if `x <- c(10, 20, 30, 40)`?",
+        options: ["It returns the second element, 20.", "It returns an error.", "It returns all elements *except* the second element: 10, 30, 40.", "It returns the second element from the end, 30."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: R වල සෘණ සුචිගත කිරීම (negative indexing) මඟින් එම ස්ථානයේ ඇති මූලද්‍රව්‍යය ඉවත් කර ඉතිරි සියල්ල ලබා දෙයි."
+    },
+    {
+        question: "57. What is the purpose of the `t()` function in R?",
+        options: ["To perform a t-test.", "To get the data type of an object.", "To transpose a matrix or data frame.", "To trim whitespace from a string."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `t()` ශ්‍රිතය න්‍යාසයක හෝ දත්ත රාමුවක පේළි සහ තීරු මාරු කරයි (transpose)."
+    },
+    {
+        question: "58. You have a vector `x <- c(1, 0, 1, 1, 0)`. What is the result of `as.logical(x)`?",
+        options: ["TRUE FALSE TRUE TRUE FALSE", "1 0 1 1 0", "An error", "YES NO YES YES NO"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: `as.logical()` ශ්‍රිතය මඟින් සංඛ්‍යාත්මක දෛශිකයක් තාර්කික (logical) දෛශිකයක් බවට පරිවර්තනය කරයි. මෙහිදී 0 `FALSE` බවටත්, 0 නොවන ඕනෑම සංඛ්‍යාවක් `TRUE` බවටත් පත් වේ."
+    },
+    {
+        question: "59. How do you select all rows in a data frame `df` where the column `age` is greater than 30?",
+        options: ["df[df$age > 30, ]", "df(df$age > 30)", "subset(df, age < 30)", "df[age > 30]"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: තාර්කික සුචිගත කිරීම (logical indexing) භාවිතයෙන් මෙය සිදු කළ හැක. `df$age > 30` මඟින් `TRUE`/`FALSE` දෛශිකයක් නිර්මාණය වන අතර, එය පේළි තෝරාගැනීමට යොදා ගනී. කොමාවට (`,`) පසුව කිසිවක් නොදැමීමෙන් සියලුම තීරු තෝරාගන්නා බව సూచిస్తుంది."
+    },
+    {
+        question: "60. Which function removes rows with `NA` values from a data frame?",
+        options: ["na.remove()", "na.delete()", "na.omit()", "clean.na()"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `na.omit()` ශ්‍රිතය මඟින් දත්ත රාමුවක ඕනෑම තීරුවක `NA` අගයක් ඇති සම්පූර්ණ පේළියම ඉවත් කර නව දත්ත රාමුවක් ලබා දෙයි."
+    },
+    {
+        question: "61. What does the `scale()` function in R do?",
+        options: ["It changes the plot scale.", "It calculates the standard deviation.", "It standardizes the data (centers to mean 0 and scales to standard deviation 1).", "It finds the range of the data."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `scale()` ශ්‍රිතය මඟින් දත්ත ප්‍රමිතිකරණය (standardization) කරයි. එනම්, එක් එක් අගයෙන් මධ්‍යන්‍යය අඩු කර, සම්මත අපගමනයෙන් බෙදයි. මෙය z-scores ගණනය කිරීමට සමාන වේ."
+    },
+    {
+        question: "62. If the mean of a dataset is significantly greater than its median, the distribution is likely:",
+        options: ["Symmetrical", "Left-skewed (Negatively skewed)", "Right-skewed (Positively skewed)", "Uniform"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: ව්‍යාප්තියක් දකුණට විෂම (right-skewed) වන විට, ඉහළ අගයන් කිහිපයක් මධ්‍යන්‍යය ඉහළට ඇද දමයි, නමුත් මධ්‍යස්ථය එතරම් වෙනස් නොවේ. එනිසා, `Mean > Median` වේ."
+    },
+    {
+        question: "63. What is the result of `ceiling(5.2)`?",
+        options: ["5", "6", "5.5", "5.0"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `ceiling()` ශ්‍රිතය මඟින් දශම සංඛ්‍යාවක්, එයට සමාන හෝ එයට වඩා වැඩි ආසන්නම පූර්ණ සංඛ්‍යාවට වටයයි."
+    },
+    {
+        question: "64. The function `pairs()` is used for what purpose in R visualization?",
+        options: ["To find pairs of duplicate values.", "To create a paired boxplot.", "To create a scatterplot matrix, showing relationships between all pairs of variables.", "To test for paired data in a t-test."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `pairs()` ශ්‍රිතයට දත්ත රාමුවක් ලබා දුන් විට, එය එක් එක් විචල්‍ය යුගලය සඳහා විසිරුම් සටහනක් (scatterplot) ඇතුළත් න්‍යාසයක් නිර්මාණය කරයි. මෙය විචල්‍ය අතර සම්බන්ධතා ඉක්මනින් දැකගැනීමට උපකාරී වේ."
+    },
+    {
+        question: "65. In the `plot()` function, what does the argument `pch` control?",
+        options: ["The color of the points.", "The size of the points.", "The shape of the plotting points.", "The type of the plot (line, points, etc.)."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `pch` (plotting character) තර්කය මඟින් විසිරුම් සටහනක ලක්ෂ්‍යවල හැඩය (උදා: රවුම්, කොටු, ත්‍රිකෝණ) වෙනස් කිරීමට භාවිතා කරයි. (උදා: `pch = 19` යනු පිරවූ රවුමකි)."
+    },
+    {
+        question: "66. What is the purpose of `set.seed(123)`?",
+        options: ["To speed up calculations.", "To set a starting point for random number generation, making the results reproducible.", "To change the color theme of plots.", "To plant a virtual tree in R."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: අහඹු සංඛ්‍යා ජනනය (random number generation) කිරීමේදී, `set.seed()` මඟින් එම ක්‍රියාවලිය සඳහා ආරම්භක ලක්ෂ්‍යයක් ලබා දෙයි. එකම seed අගය භාවිතා කරන ඕනෑම කෙනෙකුට එකම අහඹු සංඛ්‍යා අනුපිළිවෙලක් ලැබේ. මෙය ප්‍රතිඵල නැවත තහවුරු කිරීමට (reproducibility) ඉතා වැදගත් වේ."
+    },
+    {
+        question: "67. To find the probability P(X > k) for a discrete distribution like Binomial, which command is most efficient?",
+        options: ["1 - dbinom(k, ...)", "pbinom(k, ..., lower.tail = FALSE)", "1 - pbinom(k-1, ...)", "dbinom(k+1, ...)"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `pbinom()` වැනි සම්භාවිතා ශ්‍රිතවල `lower.tail = FALSE` යන තර්කය P(X > k) ගණනය කරයි. `1 - pbinom(k, ...)` මඟින් P(X ≤ k) ගණනය කර 1න් අඩු කරන අතර, එය ද P(X > k) ට සමාන නොවේ (විවික්ත ව්‍යාප්ති සඳහා). `lower.tail = FALSE` යනු වඩාත් නිවැරදි සහ කාර්යක්ෂම ක්‍රමයයි."
+    },
+    {
+        question: "68. What does the `predict()` function do when used with a linear model object (`lm`)?",
+        options: ["It predicts the R-squared value.", "It predicts the next most likely variable to add to the model.", "It predicts the dependent variable (y) for new values of the independent variable (x).", "It predicts the p-value of the model."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: පුහුණු කළ රේඛීය ආකෘතියක් (`lm` object) සහ ස්වාධීන විචල්‍යයේ නව දත්ත (`newdata`) ලබා දුන් විට, `predict()` ශ්‍රිතය මඟින් පරායත්ත විචල්‍යයේ අගයන් මොනවාදැයි අනාවැකි පළ කරයි."
+    },
+    {
+        question: "69. In `summary(lm(y ~ x))`, what does 'R-squared' represent?",
+        options: ["The correlation between x and y.", "The variance in the dependent variable (y) that is predictable from the independent variable (x).", "The p-value of the model.", "The slope of the regression line."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: R-වර්ගය (R-squared) යනු ප්‍රතිශතයක් ලෙස, ස්වාධීන විචල්‍ය(යන්) මඟින් පරායත්ත විචල්‍යයේ කොපමණ විචලතාවක් පැහැදිලි කරන්නේද යන්න මනින මිම්මකි. එය ආකෘතියේ ගැළපීමේ යෝග්‍යතාව (goodness of fit) පෙන්වයි."
+    },
+    {
+        question: "70. What is the main purpose of a paired t-test (`t.test(x, y, paired=TRUE)`)?",
+        options: ["To compare the means of two independent groups.", "To compare the means of the same group at two different times or under two different conditions.", "To compare the variances of two groups.", "To check if two variables are correlated."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: යුගල t-පරීක්ෂාවක් (paired t-test) භාවිතා කරන්නේ එකම විෂයයන් (subjects) මත සිදු කළ මිනුම් දෙකක මධ්‍යන්‍යයන් අතර වෙනසක් තිබේදැයි පරීක්ෂා කිරීමටයි (උදා: ප්‍රතිකාරයකට පෙර සහ පසු ලකුණු)."
+    },
+    {
+        question: "71. What does `nrow()` return?",
+        options: ["The number of columns.", "The number of rows.", "The names of the rows.", "The total number of elements."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `nrow()` ශ්‍රිතය දත්ත රාමුවක, න්‍යාසයක හෝ array එකක ඇති පේළි ගණන ලබා දෙයි."
+    },
+    {
+        question: "72. What is the result of matrix multiplication operator `%*%` for two matrices A and B?",
+        options: ["Element-wise multiplication.", "Standard matrix multiplication.", "Element-wise division.", "An error, this is not a valid operator."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: R වල, `*` මඟින් මූලද්‍රව්‍ය අනුව ගුණ කිරීම (element-wise) සිදු කරන අතර, `%*%` මඟින් සම්මත රේඛීය වීජ ගණිතයේ න්‍යාස ගුණ කිරීම (standard matrix multiplication) සිදු කරයි."
+    },
+    {
+        question: "73. How do you access a list element named `component` inside a list named `my_list`?",
+        options: ["my_list['component']", "my_list['component'][[1]]", "my_list$component", "Both b and c are correct."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: ලැයිස්තුවක නම් කරන ලද මූලද්‍රව්‍යයක් වෙත ළඟා වීමට `$` ක්‍රියාකරු (operator) යනු වඩාත් පොදු සහ පහසුම ක්‍රමයයි. `my_list[['component']]` ද භාවිතා කළ හැක."
+    },
+    {
+        question: "74. The function `round(3.14159, digits = 2)` will return:",
+        options: ["3.14", "3.1", "3", "3.142"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: `round()` ශ්‍රිතය මඟින් සංඛ්‍යාවක්, `digits` තර්කය මඟින් ලබා දෙන දශමස්ථාන ගණනට වටයයි."
+    },
+    {
+        question: "75. What is the primary difference between `floor(x)` and `round(x)`?",
+        options: ["`floor(x)` always rounds down to the nearest integer, `round(x)` rounds to the nearest integer.", "`floor(x)` is for matrices, `round(x)` is for vectors.", "There is no difference.", "`floor(x)` always rounds up, `round(x)` rounds down."],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: `floor()` මඟින් සැමවිටම දශමස්ථාන ඉවත් කර පහළ පූර්ණ සංඛ්‍යාව ලබා දෙයි (උදා: `floor(5.9)` යනු 5). `round()` මඟින් 0.5 හෝ ඊට වැඩි නම් ඉහළටත්, අඩු නම් පහළටත් වටයයි."
+    },
+    {
+        question: "76. In `hist()`, what does the `breaks` argument control?",
+        options: ["The color of the bars.", "The number of bins (bars) in the histogram.", "The title of the plot.", "The labels on the x-axis."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `breaks` තර්කය මඟින් හිස්ටෝග්‍රෑමයේ ඇති තීරු ගණන (bins) පාලනය කරයි. ඔබට නිශ්චිත සංඛ්‍යාවක් (`breaks=20`) හෝ බිඳුම් ලක්ෂ්‍ය (`breaks=c(0,10,20,30)`) ලබා දිය හැක."
+    },
+    {
+        question: "77. Which function is used to add text inside a plot at specified coordinates?",
+        options: ["`label()`", "`add_text()`", "`text()`", "`write()`"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `text()` ශ්‍රිතය මඟින් `x` සහ `y` ඛණ්ඩාංක ලබා දී, ප්‍රස්තාරයක් මත ඕනෑම තැනක අක්ෂර හෝ ලේබල එක් කිරීමට භාවිතා කරයි."
+    },
+    {
+        question: "78. In the `plot()` function, what does the argument `lty` control?",
+        options: ["Line type (solid, dashed, dotted, etc.).", "Line thickness.", "Label type.", "Legend type."],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: `lty` (line type) තර්කය, `type='l'` වැනි රේඛා ප්‍රස්තාරවලදී, රේඛාවේ ස්වභාවය (ඝන, කඩ ඉරි, තිත් ඉරි ආදී) වෙනස් කිරීමට භාවිතා කරයි."
+    },
+    {
+        question: "79. What is the number of permutations of selecting 3 items from 8 (8P3)?",
+        options: ["choose(8, 3)", "factorial(8) / factorial(3)", "prod(8:6)", "factorial(8-3)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: R හි තේරීම් (permutations) සඳහා සෘජු ශ්‍රිතයක් නැත. 8P3 යනු 8 * 7 * 6 වේ. මෙය `prod(8:6)` මඟින් ගණනය කළ හැක."
+    },
+    {
+        question: "80. What does the `qpois(p, lambda)` function return?",
+        options: ["The probability P(X <= q).", "The value `x` such that P(X <= x) = p.", "A random number from the Poisson distribution.", "The probability density P(X = x)."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: 'q' উপসর্গය සහිත ශ්‍රිත (quantile functions) මඟින්, දී ඇති සමුච්චිත සම්භාවිතාවකට (`p`) අනුරූප වන විචල්‍යයේ අගය (`x`) ලබා දෙයි."
+    },
+    {
+        question: "81. In a multiple linear regression `lm(y ~ x1 + x2)`, what is the null hypothesis for the coefficient of `x1`?",
+        options: ["That the coefficient of x1 is 1.", "That the variable x1 has no significant effect on y, when x2 is in the model.", "That x1 and x2 are correlated.", "That the model is a good fit."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: බහු රේඛීය ප්‍රතිගාමනයකදී (multiple linear regression), එක් එක් විචල්‍යය සඳහා වන p-අගය පරීක්ෂා කරන්නේ, ආකෘතියේ ඇති අනෙකුත් සියලුම විචල්‍යයන්ගේ බලපෑම ඉවත් කළ විට, එම විචල්‍යයට y කෙරෙහි බලපෑමක් තිබේද යන්නයි."
+    },
+    {
+        question: "82. What does Adjusted R-squared account for that regular R-squared does not?",
+        options: ["Outliers in the data.", "The number of predictors (independent variables) in the model.", "The correlation between predictors.", "The intercept of the model."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: ආකෘතියට නව විචල්‍යයන් එක් කරන විට, R-වර්ගය (R-squared) සැමවිටම වැඩි වේ හෝ එලෙසම පවතී. සකස් කළ R-වර්ගය (Adjusted R-squared) එසේ අනවශ්‍ය ලෙස එක් කරන විචල්‍යයන් සඳහා දඬුවමක් (penalty) ලබා දෙන අතර, ආකෘතියේ සැබෑ පැහැදිලි කිරීමේ හැකියාව වඩාත් හොඳින් මනියි."
+    },
+    {
+        question: "83. What is a key assumption for a valid two-sample t-test?",
+        options: ["The two samples must have the same size.", "The data in each group should be approximately normally distributed.", "The two variables must be positively correlated.", "The median should be equal to the mean in both groups."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: t-පරීක්ෂාවේ ප්‍රධාන උපකල්පන (assumptions) කිහිපයක් ඇත. ඒවා නම්, දත්තවල ස්වාධීනත්වය (independence), සාමාන්‍ය ව්‍යාප්තිය (normality), සහ (සමහර විට) විචලතාවල සමානාත්මතාවය (equality of variances) යි."
+    },
+    {
+        question: "84. The function `cor.test()` provides more information than `cor()`. What additional information does it provide?",
+        options: ["Only the correlation coefficient.", "The covariance.", "The p-value for the significance of the correlation and the confidence interval.", "The R-squared value."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `cor()` මඟින් සහසම්බන්ධතා සංගුණකය පමණක් ලබා දෙයි. `cor.test()` මඟින් ඊට අමතරව, එම සහසම්බන්ධතාව ශුන්‍යයෙන් සංඛ්‍යානමය වශයෙන් වැදගත් ලෙස වෙනස් වේද යන්න පෙන්වන p-අගය සහ විශ්වාස පරතරය (confidence interval) ද ලබා දෙයි."
+    },
+    {
+        question: "85. How can you combine two vectors, `v1 <- c(1,2)` and `v2 <- c(3,4)`, to form a new vector `c(1,2,3,4)`?",
+        options: ["v1 + v2", "c(v1, v2)", "cbind(v1, v2)", "rbind(v1, v2)"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `c()` ශ්‍රිතයට දෛශික කිහිපයක් ලබා දීමෙන්, ඒවා එකට සම්බන්ධ කර නව, දිගු දෛශිකයක් නිර්මාණය කළ හැක."
+    },
+    {
+        question: "86. What is the result of `is.na(c(1, NA, 3))`?",
+        options: ["FALSE TRUE FALSE", "NA", "An error", "FALSE"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: `is.na()` ශ්‍රිතය දෛශිකයක් මත ක්‍රියාත්මක කළ විට, එය එක් එක් මූලද්‍රව්‍යය `NA` ද නැද්ද යන්න පරීක්ෂා කර, `TRUE`/`FALSE` අගයන් සහිත තාර්කික දෛශිකයක් ලබා දෙයි."
+    },
+    {
+        question: "87. Which function would you use to convert a numeric variable `age` in a data frame to a categorical variable (factor)?",
+        options: ["`factorize(df$age)`", "`as.factor(df$age)`", "`to.factor(df$age)`", "`categorize(df$age)`"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: R හි දත්ත වර්ග පරිවර්තනය කිරීමට `as.*()` ශ්‍රිත කාණ්ඩය භාවිතා කරයි. සංඛ්‍යාත්මක විචල්‍යයක් වර්ගීකරණ (categorical) විචල්‍යයක් බවට පත් කිරීමට `as.factor()` යොදා ගනී."
+    },
+    {
+        question: "88. What is the most common measure of dispersion returned by `summary()`?",
+        options: ["Standard Deviation", "Variance", "The range between the 1st and 3rd quartiles (IQR)", "Range (Min/Max)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `summary()` ශ්‍රිතය මඟින් සම්මත අපගමනය හෝ විචලතාව කෙලින්ම නොපෙන්වයි. නමුත් එය 1වන සහ 3වන චතුර්ථක පෙන්වන නිසා, එමගින් චතුර්ථක අපගමන පරාසය (IQR) ව්‍යුත්පන්න කළ හැක. මෙය දත්තවල විසිරුම පෙන්වන ප්‍රධාන මිම්මකි."
+    },
+    {
+        question: "89. In a boxplot, a point plotted far above or below the whiskers is considered an:",
+        options: ["Mean value", "Median value", "Error", "Outlier"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: පෙට්ටි සටහනක 'whiskers' වලින් පිටත, එනම් IQR අගය මෙන් 1.5 ගුණයකට වඩා දුරින් පිහිටි දත්ත ලක්ෂ්‍යයන් බාහිර අගයන් (outliers) ලෙස සලකනු ලැබේ."
+    },
+    {
+        question: "90. How can you save the current R plot to a PDF file named 'myplot.pdf'?",
+        options: ["`save.plot('myplot.pdf')`", "`pdf('myplot.pdf'); plot(...); dev.off()`", "`export.pdf('myplot.pdf')`", "`write.plot(pdf, 'myplot.pdf')`"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: R හි ප්‍රස්තාර ගොනුවකට save කිරීමේ සම්මත ක්‍රමය මෙයයි. පළමුව `pdf()` (හෝ `png()`, `jpeg()` වැනි) ශ්‍රිතය මඟින් ග්‍රැෆික් උපාංගය (graphics device) විවෘත කරයි, ඉන්පසු ප්‍රස්තාරය අඳියි, අවසානයේ `dev.off()` මඟින් උපාංගය වසා ගොනුව save කරයි."
+    },
+    {
+        question: "91. `pnorm(0)` returns what value?",
+        options: ["0", "1", "0.5", "Inf"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: සම්මත සාමාන්‍ය ව්‍යාප්තිය (standard normal distribution) සමමිතික වන අතර, එහි මධ්‍යන්‍යය 0 වේ. එබැවින්, වක්‍රය යට ඇති මුළු වර්ගඵලයෙන් අඩක් (0.5) 0 ට වඩා අඩු වන අතර, අඩක් 0 ට වඩා වැඩි වේ. `pnorm(0)` මඟින් P(Z ≤ 0) ගණනය කරයි."
+    },
+    {
+        question: "92. If `pbinom(q, size, prob)` calculates P(X ≤ q), how do you calculate P(X = q) using only pbinom?",
+        options: ["This is not possible.", "`pbinom(q,...) - pbinom(q-1,...)`", "`pbinom(q,...) / q`", "`dbinom(q,...)` is the only way"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: P(X ≤ q) යනු P(X=0)+...+P(X=q-1)+P(X=q) වේ. P(X ≤ q-1) යනු P(X=0)+...+P(X=q-1) වේ. මේ දෙකේ වෙනස P(X=q) වේ. `dbinom` වඩා පහසු වුවත්, සංකල්පීයව මෙය නිවැරදිය."
+    },
+    {
+        question: "93. What does a 'residual' represent in linear regression?",
+        options: ["The difference between the observed y value and the predicted y value (ŷ).", "The slope of the regression line.", "The R-squared value.", "The error in the x variable."],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: අවශේෂ (residual) යනු නිරීක්ෂණය කරන ලද සැබෑ අගය සහ ආකෘතිය මඟින් අනාවැකි පළ කළ අගය අතර ඇති සිරස් දුරයි. එය ආකෘතියේ දෝෂය (error) මනියි."
+    },
+    {
+        question: "94. What is the purpose of the `conf.level` argument in `t.test()`?",
+        options: ["To set the p-value for significance.", "To set the confidence level for the confidence interval of the mean.", "To set the number of confidence intervals to compute.", "To configure the plot level."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `conf.level` තර්කය මඟින් මධ්‍යන්‍යයේ වෙනස සඳහා ගණනය කරන විශ්වාස පරතරයේ මට්ටම නියම කරයි. default අගය 0.95 (95% confidence) වේ."
+    },
+    {
+        question: "95. Which function is used to create a sequence of numbers? For example, to create `1, 3, 5, 7, 9`.",
+        options: ["`c(1,3,5,7,9)`", "`seq(from = 1, to = 9, by = 2)`", "`1:9, by=2`", "Both a and b"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: `c()` මඟින් අගයන් සෘජුවම ලබා දී දෛශිකයක් සෑදිය හැක. `seq()` ශ්‍රිතය මඟින් ආරම්භක අගයක්, අවසාන අගයක්, සහ වර්ධකයක් (`by`) ලබා දී අනුක්‍රමයක් නිර්මාණය කළ හැක. දෙකම වලංගු ක්‍රම වේ."
+    },
+    {
+        question: "96. If `x <- c('a','b','c')` what is `x[c(1,3)]`?",
+        options: ["'a', 'c'", "'a', 'b', 'c'", "'b'", "An error"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: දෛශිකයක් සුචිගත කිරීමේදී (indexing) තවත් දෛශිකයක් භාවිතා කළ හැක. මෙහිදී, `x` හි පළමු සහ තුන්වන මූලද්‍රව්‍ය තෝරාගෙන නව දෛශිකයක් ලෙස ලබා දෙයි."
+    },
+    {
+        question: "97. What is the main difference between `cbind()` and `rbind()`?",
+        options: ["`cbind` is for characters, `rbind` is for numbers.", "`cbind` combines vectors as columns, `rbind` combines them as rows.", "`cbind` is faster than `rbind`.", "There is no difference."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `cbind` (column bind) මඟින් දෛශික තීරු ලෙස එකට සම්බන්ධ කර න්‍යාසයක් හෝ දත්ත රාමුවක් සාදයි. `rbind` (row bind) මඟින් ඒවා පේළි ලෙස සම්බන්ධ කරයි."
+    },
+    {
+        question: "98. In a pie chart, if a category represents 25% of the total, what angle will its slice occupy?",
+        options: ["25 degrees", "45 degrees", "90 degrees", "180 degrees"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: සම්පූර්ණ පයි සටහන අංශක 360 කි. එබැවින්, 25% ක් නියෝජනය කරන කොටස අංශක 360 * 0.25 = 90 ක් වේ."
+    },
+    {
+        question: "99. What does the `abline(h=0)` command do on a plot?",
+        options: ["Adds a horizontal line at y=0.", "Adds a vertical line at x=0.", "Adds a best-fit regression line.", "Highlights the point (0,0)."],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: `abline()` ශ්‍රිතයට `h` තර්කය ලබා දුන් විට, එය එම y අගය හරහා යන තිරස් (horizontal) රේඛාවක් අඳියි. `v` තර්කය මඟින් සිරස් (vertical) රේඛාවක් අඳියි."
+    },
+    {
+        question: "100. If `rnorm(1)` generates one number from a standard normal distribution, what would you expect the `mean` of `rnorm(1000000)` to be very close to?",
+        options: ["1", "0.5", "0", "It's completely random and unpredictable."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: සම්මත සාමාන්‍ය ව්‍යාප්තියක (standard normal distribution) මධ්‍යන්‍යය 0 වේ. විශාල සංඛ්‍යා නියමය (Law of Large Numbers) අනුව, ඔබ එම ව්‍යාප්තියෙන් ඉතා විශාල නියැදියක් ලබා ගත් විට, එම නියැදියේ මධ්‍යන්‍යය, ගහනයේ සැබෑ මධ්‍යන්‍යය වන 0 ට ඉතා ආසන්න විය යුතුය."
+    },
+    {
+        question: "101. What is the most likely reason for a `t.test()` to return a p-value of 1?",
+        options: ["The two groups are perfectly identical.", "The groups are extremely different.", "The data contains `NA` values.", "The sample size is too large."],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: p-අගය 1ක් ලැබීමෙන් ඇඟවෙන්නේ නියැදි මධ්‍යන්‍යයන් අතර වෙනසක් නොමැති බවත්, දත්තවල කිසිදු විචලනයක් නොමැති බවත් ය. මෙය සිදුවිය හැක්කේ නියැදි දෙකම සෑම අතින්ම සමාන වන විටයි."
+    },
+    {
+        question: "102. What happens if you try to add a character string to a numeric vector in R?",
+        options: ["It returns an error.", "The string is ignored.", "All elements in the vector are converted to character strings.", "The string is converted to a number (NA if not possible)."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: R දෛශිකවලට තිබිය හැක්කේ එකම දත්ත වර්ගයක් පමණි. එබැවින්, ඔබ සංඛ්‍යාත්මක දෛශිකයකට අක්ෂරයක් එක් කළහොත්, R විසින් සියලුම සංඛ්‍යා ද අක්ෂර බවට පරිවර්තනය (coercion) කරයි."
+    },
+    {
+        question: "103. Which of these functions is NOT part of the base R installation and requires a package?",
+        options: ["`mean()`", "`ggplot()`", "`plot()`", "`sd()`"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `ggplot()` යනු ඉතා ප්‍රබල සහ ජනප්‍රිය දත්ත දෘශ්‍යකරණ ශ්‍රිතයකි, නමුත් එය `ggplot2` නම් පැකේජයේ කොටසකි. එය භාවිතා කිරීමට පෙර `install.packages(\"ggplot2\")` සහ `library(ggplot2)` ලෙස එය ස්ථාපනය කර සක්‍රීය කළ යුතුය."
+    },
+    {
+        question: "104. In a standard normal distribution, what is the approximate probability P(-1 < Z < 1)?",
+        options: ["99%", "95%", "68%", "50%"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: ආනුභවික රීතියට (Empirical Rule) අනුව, සාමාන්‍ය ව්‍යාප්තියකදී දත්තවලින් ආසන්න වශයෙන් 68% ක් මධ්‍යන්‍යයේ සිට එක් සම්මත අපගමනයක් තුළ ද, 95% ක් සම්මත අපගමන දෙකක් තුළ ද, 99.7% ක් සම්මත අපගමන තුනක් තුළ ද පිහිටයි."
     }
 ];
 
 const questionTextEl = document.getElementById('question-text');
 const optionsListEl = document.getElementById('options-list');
 const feedbackEl = document.getElementById('feedback');
-const feedbackTextEl = document.getElementById('feedback-text');
 const explanationTextEl = document.getElementById('explanation-text');
 const nextBtn = document.getElementById('next-btn');
+const backBtn = document.getElementById('back-btn');
 const progressTextEl = document.getElementById('progress-text');
 const quizContainer = document.getElementById('quiz-container');
 
 let currentQuestionIndex = 0;
-let score = 0;
-let answered = false;
+let userAnswers = new Array(quizData.length).fill(null);
 
 function loadQuestion() {
-    answered = false;
     const currentQuestion = quizData[currentQuestionIndex];
-
     questionTextEl.innerText = currentQuestion.question;
     optionsListEl.innerHTML = '';
-    
-    currentQuestion.options.forEach((option, index) => {
-        const li = document.createElement('li');
-        li.innerText = option;
-        li.classList.add('option');
-        li.dataset.index = index;
-        li.addEventListener('click', selectAnswer);
-        optionsListEl.appendChild(li);
-    });
-
     feedbackEl.classList.remove('show');
-    nextBtn.disabled = true;
-    progressTextEl.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+    
+    // Update button states
+    backBtn.disabled = currentQuestionIndex === 0;
+    nextBtn.disabled = userAnswers[currentQuestionIndex] === null;
 
     if (currentQuestionIndex === quizData.length - 1) {
         nextBtn.innerText = 'Show Results';
     } else {
-        nextBtn.innerText = 'Next Question';
+        nextBtn.innerText = 'Next';
     }
+
+    // Display options
+    currentQuestion.options.forEach((option, index) => {
+        const li = document.createElement('li');
+        li.innerHTML = option;
+        li.classList.add('option');
+        li.dataset.index = index;
+        
+        if (userAnswers[currentQuestionIndex] === null) {
+            li.addEventListener('click', selectAnswer);
+        } else {
+            // If question is already answered, show the result
+            li.classList.add('no-hover');
+            const correctAnswerIndex = currentQuestion.correct;
+            const storedAnswerIndex = userAnswers[currentQuestionIndex];
+
+            if (index === correctAnswerIndex) {
+                li.classList.add('correct');
+            }
+            if (index === storedAnswerIndex && storedAnswerIndex !== correctAnswerIndex) {
+                li.classList.add('incorrect');
+            }
+        }
+        optionsListEl.appendChild(li);
+    });
+
+    if (userAnswers[currentQuestionIndex] !== null) {
+        showFeedback();
+    }
+    
+    progressTextEl.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
 }
 
 function selectAnswer(e) {
-    if (answered) return;
-    answered = true;
+    if (userAnswers[currentQuestionIndex] !== null) return; 
 
     const selectedOption = e.target;
     const selectedAnswerIndex = parseInt(selectedOption.dataset.index);
-    const currentQuestion = quizData[currentQuestionIndex];
+    userAnswers[currentQuestionIndex] = selectedAnswerIndex;
 
-    if (selectedAnswerIndex === currentQuestion.correct) {
-        score++;
-        feedbackTextEl.innerText = `Correct! The answer is: ${currentQuestion.options[currentQuestion.correct]}`;
+    const currentQuestion = quizData[currentQuestionIndex];
+    const correctAnswerIndex = currentQuestion.correct;
+
+    if (selectedAnswerIndex === correctAnswerIndex) {
         selectedOption.classList.add('correct');
     } else {
-        feedbackTextEl.innerText = `Incorrect. The correct answer is: ${currentQuestion.options[currentQuestion.correct]}`;
         selectedOption.classList.add('incorrect');
-        // Also highlight the correct one
-        optionsListEl.children[currentQuestion.correct].classList.add('correct');
+        optionsListEl.children[correctAnswerIndex].classList.add('correct');
     }
+    
+    // Disable all options after answering
+    Array.from(optionsListEl.children).forEach(child => {
+        child.removeEventListener('click', selectAnswer);
+        child.classList.add('no-hover');
+    });
 
-    explanationTextEl.innerText = currentQuestion.explanation;
-    feedbackEl.classList.add('show');
+    showFeedback();
     nextBtn.disabled = false;
 }
 
+function showFeedback() {
+    const currentQuestion = quizData[currentQuestionIndex];
+    explanationTextEl.innerHTML = `<b>Correct Answer: ${currentQuestion.options[currentQuestion.correct]}</b><br>${currentQuestion.explanation}`;
+    feedbackEl.classList.add('show');
+}
+
 function showResults() {
+    let finalScore = 0;
+    for (let i = 0; i < quizData.length; i++) {
+        if (userAnswers[i] === quizData[i].correct) {
+            finalScore++;
+        }
+    }
+
     quizContainer.innerHTML = `
         <div id="header">
             <h2>Quiz Completed!</h2>
         </div>
         <div id="question-area" style="text-align: center;">
             <p style="font-size: 1.5em; margin: 20px;">Your final score is</p>
-            <p style="font-size: 3em; font-weight: bold; color: #4A90E2;">${score} out of ${quizData.length}</p>
+            <p style="font-size: 3em; font-weight: bold; color: #4A90E2;">${finalScore} out of ${quizData.length}</p>
             <button id="restart-btn" style="background-color: #4A90E2; color: white; border: none; padding: 15px 30px; border-radius: 5px; cursor: pointer; font-size: 1.2em; margin-top: 20px;">Restart Quiz</button>
         </div>
     `;
@@ -550,11 +892,18 @@ function showResults() {
 }
 
 nextBtn.addEventListener('click', () => {
-    currentQuestionIndex++;
-    if (currentQuestionIndex < quizData.length) {
+    if (currentQuestionIndex < quizData.length - 1) {
+        currentQuestionIndex++;
         loadQuestion();
     } else {
         showResults();
+    }
+});
+
+backBtn.addEventListener('click', () => {
+    if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        loadQuestion();
     }
 });
 
