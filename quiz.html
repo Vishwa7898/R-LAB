@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IT2110 - R Language Quiz</title>
+<style>
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Noto Sans Sinhala', Roboto, Oxygen, Ubuntu, Cantarell, 'Open Sans', 'Helvetica Neue', sans-serif;
+        background-color: #f0f2f5;
+        color: #333;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        padding: 20px;
+    }
+    #quiz-container {
+        background-color: #ffffff;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        width: 100%;
+        max-width: 700px;
+        overflow: hidden;
+    }
+    #header {
+        background-color: #4A90E2;
+        color: white;
+        padding: 20px;
+        text-align: center;
+    }
+    h2 {
+        margin: 0;
+        font-size: 1.5em;
+    }
+    #question-area {
+        padding: 25px;
+    }
+    #question-text {
+        font-size: 1.2em;
+        font-weight: 500;
+        margin-bottom: 20px;
+        line-height: 1.5;
+    }
+    #options-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    .option {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 5px;
+        padding: 15px;
+        margin-bottom: 10px;
+        cursor: pointer;
+        transition: background-color 0.2s, border-color 0.2s;
+    }
+    .option:hover {
+        background-color: #e9ecef;
+        border-color: #adb5bd;
+    }
+    .option.correct {
+        background-color: #d4edda;
+        border-color: #c3e6cb;
+        color: #155724;
+    }
+    .option.incorrect {
+        background-color: #f8d7da;
+        border-color: #f5c6cb;
+        color: #721c24;
+    }
+    #feedback {
+        padding: 20px;
+        margin: 0 25px;
+        border-radius: 5px;
+        display: none; /* Initially hidden */
+    }
+    #feedback.show {
+        display: block;
+    }
+    #feedback-text {
+        font-size: 1.1em;
+        font-weight: bold;
+    }
+    #explanation-text {
+        font-style: italic;
+        margin-top: 10px;
+        color: #555;
+        line-height: 1.6;
+    }
+    #footer {
+        padding: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #f8f9fa;
+        border-top: 1px solid #dee2e6;
+    }
+    #progress-text {
+        font-size: 0.9em;
+        color: #6c757d;
+    }
+    #next-btn {
+        background-color: #28a745;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 5px;
+        cursor: pointer;
+        font-size: 1em;
+        transition: background-color 0.2s;
+    }
+    #next-btn:disabled {
+        background-color: #6c757d;
+        cursor: not-allowed;
+    }
+</style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="header">
+        <h2>IT2110 R Lab Test - Practice Quiz</h2>
+    </div>
+    <div id="question-area">
+        <p id="question-text"></p>
+        <ul id="options-list"></ul>
+    </div>
+    <div id="feedback">
+        <p id="feedback-text"></p>
+        <p id="explanation-text"></p>
+    </div>
+    <div id="footer">
+        <span id="progress-text"></span>
+        <button id="next-btn" disabled>Next Question</button>
+    </div>
+</div>
+
+<script>
+const quizData = [
+    // Set 1
+    {
+        question: "1. In R, what is the correct command to select the column named 'Height' from a data frame named `my_data`?",
+        options: ["my_data['Height']", "my_data.Height", "my_data$Height", "my_data{'Height'}"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: Data Frame එකක තීරුවක් (column) තෝරාගැනීමට '$' සලකුණ භාවිත කරයි."
+    },
+    {
+        question: "2. Which is the correct function to import a CSV file named `info.csv` into the R environment?",
+        options: ["import.csv(\"info.csv\")", "read.csv(\"info.csv\")", "load.csv(\"info.csv\")", "open.csv(\"info.csv\")"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: R වල CSV ගොනු කියවීම සඳහා `read.csv()` ශ්‍රිතය භාවිතා කරයි."
+    },
+    {
+        question: "3. What type of data structure is created by the R command `x <- c(5, 10, 15, 20)`?",
+        options: ["A List", "A Vector", "A Matrix", "A Data Frame"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `c()` ශ්‍රිතය භාවිතා කරන්නේ දෛශික (vectors) නිර්මාණය කිරීමටයි."
+    },
+    {
+        question: "4. Which pair of R functions is used to calculate the mean and standard deviation of a dataset?",
+        options: ["avg() and stdev()", "mean() and sd()", "average() and deviation()", "mean() and st.dev()"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: මධ්‍යන්‍යය සඳහා `mean()` ද, සම්මත අපගමනය සඳහා `sd()` ද R හි නිවැරදි ශ්‍රිත වේ."
+    },
+    {
+        question: "5. When the `summary(dataset)` command is executed, which of the following values is NOT included in the output?",
+        options: ["Mean", "1st Quartile", "Mode", "Median"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `summary()` ශ්‍රිතය මගින් මාතය (වැඩිම වාර ගණනක් ඇති අගය) ගණනය කර පෙන්වන්නේ නැත."
+    },
+    {
+        question: "6. What is the R function used to calculate the Interquartile Range (IQR) of a dataset?",
+        options: ["iqr.range()", "interquartile()", "IQR()", "quantile.range()"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: IQR ගණනය කිරීමට `IQR()` ශ්‍රිතය කෙලින්ම භාවිතා කළ හැක."
+    },
+    {
+        question: "7. Which R function is used to create a Boxplot, which is useful for visualizing the distribution and identifying outliers in data?",
+        options: ["hist()", "plot()", "barplot()", "boxplot()"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: Boxplot මගින් දත්තවල චතුර්ථක, මධ්‍යස්ථය සහ බාහිර අගයන් පැහැදිලිව පෙන්වයි."
+    },
+    {
+        question: "8. What is the most suitable chart type to represent a frequency distribution?",
+        options: ["Histogram", "Scatter Plot", "Pie Chart", "Line Chart"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: හිස්ටෝග්‍රෑමයක් මගින් දත්ත කාණ්ඩයක් විවිධ පන්ති ප්‍රාන්තර වලට බෙදා ඒවායේ සංඛ්‍යාතය පෙන්වයි."
+    },
+    {
+        question: "9. What type of plot is created by the command `plot(x, y)`?",
+        options: ["Bar plot", "Boxplot", "Scatter Plot", "Histogram"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `plot()` ශ්‍රිතය විචල්‍ය දෙකක් ලබාදුන් විට විසිරුම් සටහනක් නිර්මාණය කරයි."
+    },
+    {
+        question: "10. For a Normal Distribution, which R function is used to find the cumulative probability of a value less than or equal to `x`, i.e., P(X ≤ x)?",
+        options: ["dnorm()", "pnorm()", "qnorm()", "rnorm()"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: සම්භාවිතා ව්‍යාප්තියක සමුච්චිත සම්භාවිතාව (cumulative probability) සඳහා 'p' উপসর্গය (prefix) භාවිතා කරයි."
+    },
+    {
+        question: "11. For a Binomial Distribution, which R function is used to find the probability of getting an exact number of successes (`k`), i.e., P(X = k)?",
+        options: ["dbinom()", "pbinom()", "qbinom()", "rbinom()"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: නිශ්චිත අගයක සම්භාවිතාව (probability density/mass) සෙවීමට 'd' উপসর্গය භාවිතා කරයි."
+    },
+    {
+        question: "12. According to the Central Limit Theorem, if the population mean is μ, what should be the mean of the sampling distribution of the sample means (μx̄)?",
+        options: ["Greater than μ", "Less than μ", "Equal to μ", "Equal to μ / n"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: මධ්‍ය සීමා ප්‍රමේයේ මූලිකම සංකල්පයකි. μx̄ = μ වේ."
+    },
+    {
+        question: "13. According to the Central Limit Theorem, if the population variance is σ², what should be the variance of the sampling distribution of the sample means (σ²x̄)?",
+        options: ["σ²", "σ² / n", "σ / n", "σ² × n"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: නියැදි මධ්‍යන්‍යයන්ගේ විචලතාව, ගහනයේ විචලතාව නියැදි ප්‍රමාණයෙන් බෙදූ විට ලැබෙන අගයට සමාන වේ."
+    },
+    {
+        question: "14. What is the correct R command to draw a random sample of 10 items from a vector named `population_data` with replacement?",
+        options: ["random(population_data, 10, replace = TRUE)", "choose(population_data, 10, replace = TRUE)", "sample(population_data, 10, replace = TRUE)", "select(population_data, 10, replace = TRUE)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: නියැදි ලබාගැනීම සඳහා `sample()` ශ්‍රිතය භාවිතා කරන අතර, ප්‍රතිස්ථාපනය සහිතව සඳහා `replace = TRUE` යන තර්කය (argument) යොදයි."
+    },
+    // Set 2
+    {
+        question: "15. Which command creates a 2x3 matrix from the vector `c(1,2,3,4,5,6)` where elements are filled row-by-row?",
+        options: ["matrix(c(1,2,3,4,5,6), nrow=2, ncol=3)", "matrix(c(1,2,3,4,5,6), 2, 3, byrow=FALSE)", "matrix(c(1,2,3,4,5,6), nrow=2, byrow=TRUE)", "matrix(c(1,2,3,4,5,6), 2, 3, fill=row)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `byrow=TRUE` යන තර්කය (argument) මගින් දත්ත පේළි දිගේ (row-wise) පිරවීම සිදු කරයි. මෙය නොදැක්වුවහොත්, දත්ත තීරු දිගේ (column-wise) පිරවීම සිදු වේ."
+    },
+    {
+        question: "16. What is the output of the `levels()` function on a factor created using `factor(c(\"A\", \"B\", \"A\", \"C\", \"B\"))`?",
+        options: ["\"A\" \"B\" \"A\" \"C\" \"B\"", "\"A\" \"B\" \"C\"", "1 2 1 3 2", "NULL"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `factor` එකක `levels()` ශ්‍රිතය මගින් එහි ඇති අනන්‍ය (unique) වර්ගීකරණ මට්ටම් (categories) පෙන්වයි."
+    },
+    {
+        question: "17. How do you correctly access the second element of a list named `my_list`?",
+        options: ["my_list(2)", "my_list[2]", "my_list[[2]]", "my_list$2"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: ලැයිස්තුවක (list) මූලද්‍රව්‍යයක (element) අගයම ලබාගැනීම සඳහා ද්විත්ව හතරැස් වරහන් `[[...]]` භාවිතා කරයි. තනි වරහන් මගින් ලැබෙන්නේ එම මූලද්‍රව්‍යය අඩංගු උප-ලැයිස්තුවකි (sub-list)."
+    },
+    {
+        question: "18. Which command is most suitable for importing a space-separated text file named `data.txt` with a header row?",
+        options: ["read.csv(\"data.txt\")", "read.table(\"data.txt\", header=TRUE)", "import.txt(\"data.txt\")", "load.table(\"data.txt\", has.header=TRUE)"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `read.table()` ශ්‍රිතය විවිධ වෙන්කිරීම් (delimiters) සහිත ගොනු සඳහා භාවිතා කරන අතර, `header=TRUE` මගින් පළමු පේළිය තීරු නාම ලෙස සලකයි."
+    },
+    {
+        question: "19. In R, how would you calculate the range (the difference between the maximum and minimum values) of a numeric vector `x`?",
+        options: ["range(x)", "max(x) - min(x)", "r(x)", "diff(x)"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `range(x)` ශ්‍රිතය මගින් ලැබෙන්නේ අවම සහ උපරිම අගයන් දෙකයි. එම අගයන් දෙක අතර වෙනස (පරාසය) සෙවීමට `max(x) - min(x)` ලෙස ලිවිය යුතුය."
+    },
+    {
+        question: "20. A key difference between the outputs of `fivenum(x)` and `summary(x)` is that `summary()` also provides the:",
+        options: ["Median", "Minimum value", "Mean", "Maximum value"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `fivenum()` මගින් අවම, පහළ චතුර්ථකය, මධ්‍යස්ථය, ඉහළ චතුර්ථකය සහ උපරිමය යන අගයන් 5 ලබාදෙයි. `summary()` මගින් ඊට අමතරව මධ්‍යන්‍යය (Mean) ද ලබාදෙයි."
+    },
+    {
+        question: "21. What does the variance of a dataset measure?",
+        options: ["The most frequently occurring value.", "The middle value of the dataset.", "The average of the squared differences from the Mean.", "The difference between the highest and lowest values."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: විචලතාව (Variance) යනු දත්ත ලක්ෂ්‍යයන් මධ්‍යන්‍යයෙන් කොපමණ දුරට විසිරී ඇත්දැයි මනින මිම්මකි. එය මධ්‍යන්‍යයෙන් ඇති අපගමනයන්ගේ වර්ගවල මධ්‍යන්‍යය ලෙස ගණනය කරයි."
+    },
+    {
+        question: "22. Which argument is used to add a main title to a plot created using functions like `plot()` or `hist()`?",
+        options: ["title = \"My Title\"", "label = \"My Title\"", "header = \"My Title\"", "main = \"My Title\""],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: R ප්‍රස්තාරවල ප්‍රධාන මාතෘකාව (main title) එක් කිරීමට `main` යන තර්කය භාවිතා කරයි."
+    },
+    {
+        question: "23. How do you create a horizontal bar chart using the `barplot()` function?",
+        options: ["By using the argument `horizontal=TRUE`", "By using the argument `orientation=\"horizontal\"`", "By using the argument `horiz=TRUE`", "By switching the `x` and `y` arguments."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `barplot()` ශ්‍රිතය මගින් තිරස් (horizontal) තීරු ප්‍රස්තාරයක් නිර්මාණය කිරීමට `horiz=TRUE` ලෙස යෙදිය යුතුය."
+    },
+    {
+        question: "24. Which argument is used to change the color of the bars in a histogram or a bar chart?",
+        options: ["color", "fill", "col", "style"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: R ප්‍රස්තාරවල වර්ණය වෙනස් කිරීම සඳහා පොදුවේ භාවිතා කරන තර්කය `col` වේ (උදා: `col=\"blue\"`)."
+    },
+    {
+        question: "25. How would you calculate the number of combinations for choosing 2 items from a set of 5 (denoted as 5C2) in R?",
+        options: ["combinations(5, 2)", "nCr(5, 2)", "perm(5, 2)", "choose(5, 2)"],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: සංයෝජන (Combinations) ගණනය කිරීම සඳහා R හි ඇති නිල ශ්‍රිතය `choose()` වේ."
+    },
+    {
+        question: "26. Which function calculates the probability of observing exactly 3 events (P(X=3)) in a Poisson distribution with a mean rate (lambda) of 4?",
+        options: ["ppois(3, lambda=4)", "dpois(3, lambda=4)", "qpois(3, lambda=4)", "rpois(3, lambda=4)"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: පොයිසොන් ව්‍යාප්තියක නිශ්චිත සිදුවීම් සංඛ්‍යාවක සම්භාවිතාව සෙවීමට 'd' উপসর্গය සහිත `dpois()` ශ්‍රිතය භාවිතා කරයි."
+    },
+    {
+        question: "27. Which R command finds the value from a standard normal distribution (z-score) that has 95% of the cumulative probability to its left?",
+        options: ["pnorm(0.95)", "dnorm(0.95)", "qnorm(0.95)", "rnorm(0.95)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: දී ඇති සමුච්චිත සම්භාවිතාවකට අදාළ අගය (quantile) සෙවීම සඳහා 'q' উপসর্গය සහිත `qnorm()` ශ්‍රිතය භාවිතා කරයි."
+    },
+    {
+        question: "28. Which command generates 10 random numbers from a normal distribution with a mean of 50 and a standard deviation of 10?",
+        options: ["rnorm(10, mean=50, sd=10)", "qnorm(10, mean=50, sd=10)", "dnorm(10, mean=50, sd=10)", "pnorm(10, mean=50, sd=10)"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: ව්‍යාප්තියකින් අහඹු සංඛ්‍යා (random numbers) ජනනය කිරීමට 'r' উপসর্গය සහිත `rnorm()` ශ්‍රිතය භාවිතා කරයි."
+    },
+    {
+        question: "29. A calculated correlation coefficient of -0.9 between two variables indicates:",
+        options: ["A strong positive linear relationship.", "A weak negative linear relationship.", "Almost no linear relationship.", "A strong negative linear relationship."],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: සහසම්බන්ධතා සංගුණකය -1 ට ආසන්න වන විට ප්‍රබල සෘණ රේඛීය සම්බන්ධතාවක් ද, +1 ට ආසන්න වන විට ප්‍රබල ධන රේඛීය සම්බන්ධතාවක් ද, 0 ට ආසන්න වන විට දුබල රේඛීය සම්බන්ධතාවක් ද පෙන්වයි."
+    },
+    {
+        question: "30. After creating a linear model `model <- lm(y ~ x)`, which command adds the resulting regression line to a scatter plot of y vs x?",
+        options: ["lines(model)", "abline(model)", "plot(model)", "regr.line(model)"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `lm()` මගින් සෑදූ රේඛීය ආකෘතියේ ප්‍රතිගාමී රේඛාව (regression line) විසිරුම් සටහනකට එක් කිරීමට `abline()` ශ්‍රිතය භාවිතා කරයි."
+    },
+    {
+        question: "31. How can you extract the intercept and slope coefficients from a linear model object named `model`?",
+        options: ["values(model)", "results(model)", "coef(model)", "params(model)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: රේඛීය ආකෘතියක සංගුණක (coefficients), එනම් අන්තඃඛණ්ඩය (intercept) සහ අනුක්‍රමණය (slope) ලබාගැනීමට `coef()` ශ්‍රිතය භාවිතා කරයි."
+    },
+    {
+        question: "32. What is the primary R function for performing a one-sample or a two-sample t-test?",
+        options: ["t.test()", "test.t()", "hypothesis.t()", "mean.test()"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: මධ්‍යන්‍යයන් පිළිබඳ උපකල්පිත පරීක්ෂා (hypothesis tests) සඳහා භාවිතා කරන ප්‍රධාන ශ්‍රිතය `t.test()` වේ."
+    },
+    {
+        question: "33. How do you use the `sample()` function to ensure that an item from a vector is not chosen more than once (sampling without replacement)?",
+        options: ["By setting `unique=TRUE`", "By setting `resample=FALSE`", "By setting `replace=FALSE`", "This is the default behavior, so no argument is needed."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `sample()` ශ්‍රිතයේදී `replace=FALSE` ලෙස යෙදූ විට, තෝරාගත් මූලද්‍රව්‍යයක් නැවත තෝරාගැනීම සිදු නොවේ. මෙය `sample()` ශ්‍රිතයේ default හැසිරීම වුවද, එය නිශ්චිතවම දක්වන තර්කය මෙයයි."
+    },
+    {
+        question: "34. Conceptually, what does a small p-value (e.g., < 0.05) typically indicate in a hypothesis test?",
+        options: ["The null hypothesis is likely true.", "There is strong evidence against the null hypothesis.", "The alternative hypothesis is false.", "The result is not statistically significant."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: p-අගය යනු ශුන්‍ය උපකල්පිතය (null hypothesis) සත්‍ය යැයි උපකල්පනය කළ විට, නිරීක්ෂණය කරන ලද ප්‍රතිඵලය හෝ ඊට වඩා ආන්තික ප්‍රතිඵලයක් ලැබීමේ සම්භාවිතාවයි. කුඩා p-අගයක් යනු එවැනි ප්‍රතිඵලයක් ලැබීම ඉතා අසම්භාව්‍ය බවයි, එබැවින් ශුන්‍ය උපකල්පිතය ප්‍රතික්ෂේප කිරීමට එය ප්‍රබල සාක්ෂියක් වේ."
+    },
+    // Set 3
+    {
+        question: "35. How would you access the element in the 3rd row and 2nd column of a data frame named `df`?",
+        options: ["df[[3]][[2]]", "df[3, 2]", "df$2[3]", "df(3, 2)"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: දත්ත රාමුවක හෝ න්‍යාසයක නිශ්චිත කොටුවක් (cell) තෝරාගැනීමට `[row, column]` යන ආකෘතිය භාවිතා කරයි."
+    },
+    {
+        question: "36. You have a numeric vector `ages <- c(25, 30, 22)`. Which command correctly assigns the names \"John\", \"Mary\", \"Tom\" to the elements of this vector?",
+        options: ["label(ages) <- c(\"John\", \"Mary\", \"Tom\")", "ages <- c(\"John\"=25, \"Mary\"=30, \"Tom\"=22)", "names(ages) <- c(\"John\", \"Mary\", \"Tom\")", "colnames(ages) <- c(\"John\", \"Mary\", \"Tom\")"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: දෛශිකයක (vector) මූලද්‍රව්‍යයන්ට නම් ලබාදීම සඳහා `names()` ශ්‍රිතය භාවිතා කරයි."
+    },
+    {
+        question: "37. If `my_vector <- c(1, 2, 3)`, which of the following commands will result in `my_vector` becoming `c(1, 2, 3, 4, 5)`?",
+        options: ["my_vector + c(4, 5)", "append(my_vector, c(4, 5))", "my_vector[4:5] <- c(4, 5)", "Both b and c are correct"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `append()` ශ්‍රිතය මගින් දෛශිකයකට නව මූලද්‍රව්‍ය එකතු කර නව දෛශිකයක් නිර්මාණය කරයි. `my_vector[4:5] <- c(4, 5)` මගින් ද දැනට පවතින දෛශිකය වෙනස් කළ හැක, නමුත් `append()` යනු වඩාත් පොදු භාවිතයයි. කෙසේ වෙතත්, `append()` මගින් නව දෛශිකයක් නිර්මාණය කරන නිසා, එය `my_vector <- append(my_vector, c(4, 5))` ලෙස පැවතිය යුතුය. නමුත් ලබා දී ඇති පිළිතුරු අතරින් වඩාත්ම නිවැරදි සංකල්පය `append` වේ."
+    },
+    {
+        question: "38. What is the key difference between a list and a vector in R?",
+        options: ["Vectors can only store numbers, while lists can store characters.", "A list can contain elements of different data types, while a vector can only contain elements of the same data type.", "Vectors are one-dimensional, while lists are two-dimensional.", "There is no difference; they are interchangeable."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: මෙය R හි ඇති මූලිකම වෙනසකි. දෛශිකයක (vector) තිබිය හැක්කේ එකම වර්ගයේ දත්ත පමණි (උදා: සියල්ලම සංඛ්‍යා, හෝ සියල්ලම අක්ෂර). ලැයිස්තුවක (list) සංඛ්‍යා, අක්ෂර, දෛශික, සහ වෙනත් ලැයිස්තු වැනි විවිධ වර්ගයේ දත්ත මිශ්‍රව පැවතිය හැක."
+    },
+    {
+        question: "39. If a dataset contains a very large outlier, how will it affect the mean and median?",
+        options: ["Both the mean and median will be significantly affected.", "The median will be significantly affected, but the mean will not.", "The mean will be significantly affected, but the median will not.", "Neither the mean nor the median will be affected."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: මධ්‍යන්‍යය (mean) ගණනය කිරීමේදී සියලුම අගයන් එකතු කරන නිසා, බාහිර අගයකින් (outlier) එය විශාල ලෙස වෙනස් වේ. මධ්‍යස්ථය (median) යනු දත්ත මැද පිහිටි අගය නිසා, බාහිර අගයකින් එයට එතරම් බලපෑමක් සිදු නොවේ. එබැවින් මධ්‍යස්ථය 'robust' මිම්මක් ලෙස හැඳින්වේ."
+    },
+    {
+        question: "40. You have a vector `x <- c(10, 20, NA, 40)`. What will be the output of `mean(x)` and how can you fix it to get a valid result?",
+        options: ["Output is 23.33; no fix is needed.", "Output is an error; it cannot be fixed.", "Output is `NA`; it can be fixed by using `mean(x, na.rm=TRUE)`.", "Output is 0; it can be fixed by using `mean(x, ignore.na=TRUE)`."],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: දත්ත කාණ්ඩයක `NA` (Not Available) අගයන් තිබේ නම්, `mean()`, `sd()` වැනි ශ්‍රිතයන්ගේ ප්‍රතිඵලය `NA` වේ. `na.rm=TRUE` (NA remove) යන තර්කය භාවිතා කර `NA` අගයන් නොසලකා හැර ගණනය කිරීම් සිදු කළ හැක."
+    },
+    {
+        question: "41. In R, the `var()` function calculates the sample variance (s²). Conceptually, how does this differ from the population variance (σ²)?",
+        options: ["Sample variance divides by `n`, while population variance divides by `n-1`.", "Sample variance divides by `n-1`, while population variance divides by `n`.", "There is no difference in the calculation.", "Sample variance is always smaller than population variance."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: නියැදි විචලතාව (sample variance) ගණනය කිරීමේදී, වර්ග අපගමනයන්ගේ එකතුව `n-1` න් බෙදයි. ගහනයේ විචලතාව (population variance) ගණනය කිරීමේදී, `N` (ගහනයේ ප්‍රමාණය) න් බෙදයි. `n-1` භාවිතා කරන්නේ ගහනයේ විචලතාව සඳහා අපක්ෂපාතී ඇස්තමේන්තුවක් (unbiased estimate) ලබාගැනීමටයි."
+    },
+    {
+        question: "42. What is the output of `quantile(x, probs = c(0, 0.25, 0.5, 0.75, 1))` for a numeric vector `x`?",
+        options: ["The mean and standard deviation.", "A five-number summary (minimum, 1st quartile, median, 3rd quartile, maximum).", "The frequency of each unique value in `x`.", "The correlation matrix of `x`."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `quantile()` ශ්‍රිතයට `probs` තර්කය මගින් අවශ්‍ය ප්‍රතිශතා ලක්ෂ්‍ය ලබාදිය හැක. 0, 0.25, 0.5, 0.75, 1 යනු පිළිවෙලින් අවම අගය, පළමු චතුර්ථකය, මධ්‍යස්ථය, තුන්වන චතුර්ථකය සහ උපරිම අගයයි. මෙය `summary()` ශ්‍රිතයෙන් ලැබෙන ප්‍රතිඵලයට සමාන වේ."
+    },
+    {
+        question: "43. Which function is used to add a legend to a plot in R, to help identify different lines or points?",
+        options: ["label()", "legend()", "key()", "annotate()"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: ප්‍රස්තාරයකට විස්තරාත්මක යතුරක් (legend) එක් කිරීමට `legend()` ශ්‍රිතය භාවිතා කරයි. එහි පිහිටීම, නම් සහ වර්ණ සඳහන් කළ හැක."
+    },
+    {
+        question: "44. How can you set the limits for the x-axis of a plot to range from 0 to 50?",
+        options: ["xaxis(min=0, max=50)", "x-axis = c(0, 50)", "xlim = c(0, 50)", "xrange = c(0, 50)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `plot()`, `hist()` වැනි ප්‍රස්තාර ශ්‍රිතවලදී x-අක්ෂයේ සීමා (`limits`) වෙනස් කිරීමට `xlim` තර්කයද, y-අක්ෂයේ සීමා වෙනස් කිරීමට `ylim` තර්කයද භාවිතා කරයි."
+    },
+    {
+        question: "45. You have a vector of categorical data `fruits <- c(\"Apple\", \"Banana\", \"Apple\", \"Orange\")`. How do you create a pie chart showing the frequency of each fruit?",
+        options: ["pie(fruits)", "pie(table(fruits))", "pie(count(fruits))", "pie(freq(fruits))"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `pie()` ශ්‍රිතයට සංඛ්‍යාත්මක අගයන් අවශ්‍ය වේ. `table(fruits)` මගින් පළමුව එක් එක් පළතුරු වර්ගය කොපමණ වාරයක් ඇත්දැයි ගණනය කර සංඛ්‍යාත වගුවක් (frequency table) සාදයි. ඉන්පසු එම වගුව `pie()` ශ්‍රිතයට ලබාදී ප්‍රස්තාරය නිර්මාණය කරයි."
+    },
+    {
+        question: "46. What does the thick black line in the middle of a standard boxplot represent?",
+        options: ["The Mean", "The Mode", "The Median (or 2nd Quartile)", "The Interquartile Range (IQR)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: පෙට්ටි සටහනක (boxplot) මැද ඇති තද රේඛාවෙන් නිරූපණය වන්නේ දත්ත කාණ්ඩයේ මධ්‍යස්ථයයි (50 වන ප්‍රතිශතකය)."
+    },
+    {
+        question: "47. A coin is flipped 10 times. What is the R command to find the probability of getting AT MOST 2 heads (i.e., P(X ≤ 2))? Assume the probability of heads is 0.5.",
+        options: ["dbinom(2, size=10, prob=0.5)", "pbinom(2, size=10, prob=0.5)", "1 - pbinom(2, size=10, prob=0.5)", "sum(dbinom(0:2, size=10, prob=0.5))"],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: P(X ≤ k) වැනි සමුච්චිත සම්භාවිතාවක් (cumulative probability) සෙවීමට `pbinom()` ශ්‍රිතය භාවිතා කරයි. `dbinom(0) + dbinom(1) + dbinom(2)` යන ගණනය කිරීමට මෙය සමාන වේ."
+    },
+    {
+        question: "48. On average, a hospital receives 5 emergency calls per hour. What is the R command to find the probability of receiving MORE THAN 3 calls in an hour?",
+        options: ["ppois(3, lambda=5)", "dpois(3, lambda=5)", "1 - ppois(3, lambda=5)", "1 - dpois(3, lambda=5)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: `ppois(3, lambda=5)` මගින් ලැබෙන්නේ P(X ≤ 3) හි සම්භාවිතාවයි. අපට P(X > 3) අවශ්‍ය නිසා, සම්පූර්ණ සම්භාවිතාව වන 1න් එම අගය අඩු කළ යුතුය."
+    },
+    {
+        question: "49. What is the R command to find the area under the standard normal curve between z = -1.5 and z = 1.5?",
+        options: ["pnorm(1.5) - pnorm(-1.5)", "dnorm(1.5) - dnorm(-1.5)", "qnorm(1.5) + qnorm(-1.5)", "pnorm(1.5 * 2)"],
+        correct: 0,
+        explanation: "පැහැදිලි කිරීම: P(a < Z < b) සෙවීමට, P(Z < b) - P(Z < a) ලෙස ගණනය කළ යුතුය. `pnorm()` ශ්‍රිතය P(Z < z) ලබාදෙන නිසා, `pnorm(1.5)` මගින් z=1.5 ට අඩු සම්භාවිතාවද, `pnorm(-1.5)` මගින් z=-1.5 ට අඩු සම්භාවිතාවද ලබාගෙන, එම අගයන් දෙකේ වෙනස ගත යුතුය."
+    },
+    {
+        question: "50. What is the correct formula syntax for a simple linear regression model in R using the `lm()` function, where `y` is the dependent variable and `x` is the independent variable?",
+        options: ["lm(y, x)", "lm(x ~ y)", "lm(y ~ x)", "lm(formula = y + x)"],
+        correct: 2,
+        explanation: "පැහැදිලි කිරීම: R හි ආකෘති (models) සඳහා වන සම්මත සූත්‍රය `dependent_variable ~ independent_variable` වේ. මෙහි `~` (tilde) ලකුණ \"is modeled by\" ලෙස අර්ථ දැක්වේ."
+    },
+    {
+        question: "51. In the output of `summary(lm(y ~ x))`, a small p-value (e.g., < 0.05) for the independent variable `x` suggests that:",
+        options: ["The model is a poor fit for the data.", "The independent variable `x` is a statistically significant predictor of `y`.", "The relationship between `x` and `y` is weak.", "The intercept of the model is zero."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: ප්‍රතිගාමී ආකෘතියකදී, ස්වාධීන විචල්‍යයට (independent variable) අදාළ p-අගය කුඩා වීමෙන්, එම විචල්‍යය සහ පරායත්ත විචල්‍යය (dependent variable) අතර ඇති සම්බන්ධය අහම්බෙන් සිදු වූවක් නොවන බවට ප්‍රබල සාක්ෂි සපයයි."
+    },
+    {
+        question: "52. In the `t.test()` function, which argument is used to specify that you are testing if the true mean is *less than* a certain value (a one-sided test)?",
+        options: ["side = \"left\"", "type = \"one.sided\"", "direction = \"less\"", "alternative = \"less\""],
+        correct: 3,
+        explanation: "පැහැදිලි කිරීම: `t.test()` ශ්‍රිතයේදී විකල්ප උපකල්පිතය (alternative hypothesis) සඳහන් කිරීමට `alternative` තර්කය භාවිතා කරයි. අගයන් තුනකි: `\"two.sided\"` (default), `\"less\"`, සහ `\"greater\"`."
+    },
+    {
+        question: "53. If you run the command `cor(my_data)` where `my_data` is a data frame with three numeric columns (V1, V2, V3), what will be the result?",
+        options: ["A single correlation value for the entire data frame.", "A 3x3 correlation matrix, showing the correlation between each pair of columns.", "Three separate correlation values.", "An error, because `cor()` only takes two vectors as input."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: `cor()` ශ්‍රිතයට සංඛ්‍යාත්මක තීරු පමණක් ඇති දත්ත රාමුවක් ලබාදුන් විට, එය එක් එක් තීරු යුගලය අතර සහසම්බන්ධතාව ගණනය කර, ප්‍රතිඵලය න්‍යාසයක් (matrix) ලෙස ලබාදෙයි."
+    },
+    {
+        question: "54. When running a two-sample t-test, what is the null hypothesis that is typically being tested?",
+        options: ["That the means of the two samples are different.", "That there is no difference between the means of the two populations from which the samples were drawn.", "That the standard deviations of the two samples are equal.", "That the samples come from a normal distribution."],
+        correct: 1,
+        explanation: "පැහැදිලි කිරීම: නියැදි දෙකක t-පරීක්ෂාවක මූලික ශුන්‍ය උපකල්පිතය (null hypothesis) වන්නේ, එම නියැදි ලබාගත් ගහනයන් දෙකේ මධ්‍යන්‍යයන් අතර වෙනසක් නොමැති බවයි (H0: μ1 = μ2)."
+    }
+];
+
+const questionTextEl = document.getElementById('question-text');
+const optionsListEl = document.getElementById('options-list');
+const feedbackEl = document.getElementById('feedback');
+const feedbackTextEl = document.getElementById('feedback-text');
+const explanationTextEl = document.getElementById('explanation-text');
+const nextBtn = document.getElementById('next-btn');
+const progressTextEl = document.getElementById('progress-text');
+const quizContainer = document.getElementById('quiz-container');
+
+let currentQuestionIndex = 0;
+let score = 0;
+let answered = false;
+
+function loadQuestion() {
+    answered = false;
+    const currentQuestion = quizData[currentQuestionIndex];
+
+    questionTextEl.innerText = currentQuestion.question;
+    optionsListEl.innerHTML = '';
+    
+    currentQuestion.options.forEach((option, index) => {
+        const li = document.createElement('li');
+        li.innerText = option;
+        li.classList.add('option');
+        li.dataset.index = index;
+        li.addEventListener('click', selectAnswer);
+        optionsListEl.appendChild(li);
+    });
+
+    feedbackEl.classList.remove('show');
+    nextBtn.disabled = true;
+    progressTextEl.innerText = `Question ${currentQuestionIndex + 1} of ${quizData.length}`;
+
+    if (currentQuestionIndex === quizData.length - 1) {
+        nextBtn.innerText = 'Show Results';
+    } else {
+        nextBtn.innerText = 'Next Question';
+    }
+}
+
+function selectAnswer(e) {
+    if (answered) return;
+    answered = true;
+
+    const selectedOption = e.target;
+    const selectedAnswerIndex = parseInt(selectedOption.dataset.index);
+    const currentQuestion = quizData[currentQuestionIndex];
+
+    if (selectedAnswerIndex === currentQuestion.correct) {
+        score++;
+        feedbackTextEl.innerText = `Correct! The answer is: ${currentQuestion.options[currentQuestion.correct]}`;
+        selectedOption.classList.add('correct');
+    } else {
+        feedbackTextEl.innerText = `Incorrect. The correct answer is: ${currentQuestion.options[currentQuestion.correct]}`;
+        selectedOption.classList.add('incorrect');
+        // Also highlight the correct one
+        optionsListEl.children[currentQuestion.correct].classList.add('correct');
+    }
+
+    explanationTextEl.innerText = currentQuestion.explanation;
+    feedbackEl.classList.add('show');
+    nextBtn.disabled = false;
+}
+
+function showResults() {
+    quizContainer.innerHTML = `
+        <div id="header">
+            <h2>Quiz Completed!</h2>
+        </div>
+        <div id="question-area" style="text-align: center;">
+            <p style="font-size: 1.5em; margin: 20px;">Your final score is</p>
+            <p style="font-size: 3em; font-weight: bold; color: #4A90E2;">${score} out of ${quizData.length}</p>
+            <button id="restart-btn" style="background-color: #4A90E2; color: white; border: none; padding: 15px 30px; border-radius: 5px; cursor: pointer; font-size: 1.2em; margin-top: 20px;">Restart Quiz</button>
+        </div>
+    `;
+    document.getElementById('restart-btn').addEventListener('click', () => {
+        location.reload();
+    });
+}
+
+nextBtn.addEventListener('click', () => {
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizData.length) {
+        loadQuestion();
+    } else {
+        showResults();
+    }
+});
+
+// Initial load
+loadQuestion();
+
+</script>
+</body>
+</html>
